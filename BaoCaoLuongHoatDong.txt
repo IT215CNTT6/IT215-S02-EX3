@@ -1,0 +1,149 @@
+# BÁO CÁO PHÂN TÍCH
+
+## Bài: Xây dựng API lấy danh sách sinh viên đang học
+
+### 1. Input của bài toán
+
+Input là danh sách sinh viên có sẵn trong chương trình:
+
+```python
+students = [
+    {"id": 1, "name": "An", "status": "active"},
+    {"id": 2, "name": "Binh", "status": "inactive"},
+    {"id": 3, "name": "Cuong", "status": "active"},
+    {"id": 4, "name": "Dung", "status": "pending"}
+]
+```
+
+Mỗi sinh viên gồm các thông tin:
+
+* `id`: Mã sinh viên.
+* `name`: Tên sinh viên.
+* `status`: Trạng thái học tập của sinh viên.
+
+API sử dụng phương thức **GET** với endpoint:
+
+```
+GET /students/active
+```
+
+API không nhận bất kỳ Path Parameter, Query Parameter hay Request Body nào.
+
+---
+
+## 2. Output mong muốn
+
+API cần trả về dữ liệu dưới dạng JSON gồm hai trường:
+
+* `message`: Thông báo kết quả.
+* `data`: Danh sách sinh viên đang học.
+
+Nếu có sinh viên đang học:
+
+```json
+{
+    "message": "Danh sách sinh viên đang học",
+    "data": [
+        {
+            "id": 1,
+            "name": "An",
+            "status": "active"
+        },
+        {
+            "id": 3,
+            "name": "Cuong",
+            "status": "active"
+        }
+    ]
+}
+```
+
+Nếu không có sinh viên nào đang học:
+
+```json
+{
+    "message": "Không có sinh viên đang học",
+    "data": []
+}
+```
+
+---
+
+## 3. Điều kiện xác định sinh viên đang học
+
+Một sinh viên được xem là đang học khi:
+
+```python
+status == "active"
+```
+
+Chỉ những sinh viên có giá trị `status` bằng `"active"` mới được đưa vào kết quả trả về.
+
+---
+
+## 4. Các bước xử lý API GET /students/active
+
+### Bước 1
+
+Client gửi request:
+
+```
+GET /students/active
+```
+
+---
+
+### Bước 2
+
+FastAPI nhận request và gọi hàm xử lý tương ứng với endpoint `/students/active`.
+
+---
+
+### Bước 3
+
+Duyệt toàn bộ danh sách `students`.
+
+---
+
+### Bước 4
+
+Kiểm tra từng sinh viên:
+
+* Nếu `status == "active"` thì thêm sinh viên vào danh sách kết quả.
+* Nếu khác `"active"` thì bỏ qua.
+
+---
+
+### Bước 5
+
+Sau khi duyệt xong:
+
+* Nếu danh sách kết quả có dữ liệu thì trả về:
+
+  * `message`: "Danh sách sinh viên đang học"
+  * `data`: Danh sách sinh viên đang học.
+
+* Nếu danh sách kết quả rỗng thì trả về:
+
+  * `message`: "Không có sinh viên đang học"
+  * `data`: []
+
+---
+
+### Bước 6
+
+FastAPI chuyển dữ liệu Python thành JSON và gửi HTTP Response về cho Client.
+
+---
+
+## 5. Thuật toán xử lý
+
+1. Khởi tạo danh sách chứa sinh viên đang học.
+2. Duyệt từng sinh viên trong danh sách.
+3. Kiểm tra `status`.
+4. Nếu `status == "active"` thì thêm vào danh sách kết quả.
+5. Sau khi duyệt:
+
+   * Nếu danh sách rỗng thì trả về thông báo không có sinh viên đang học.
+   * Ngược lại trả về danh sách sinh viên đang học.
+6. FastAPI trả kết quả dưới dạng JSON.
